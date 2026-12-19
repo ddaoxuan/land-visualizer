@@ -1,12 +1,5 @@
-import { LandVisualizerComponent } from "@/components/land-visualizer";
-import { Suspense } from "react";
+import { Planner } from "@/components/planner/planner";
 
 export default function Home() {
-  return (
-    <div>
-      <Suspense>
-        <LandVisualizerComponent />
-      </Suspense>
-    </div>
-  );
+  return <Planner />;
 }

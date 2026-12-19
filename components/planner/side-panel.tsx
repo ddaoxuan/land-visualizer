@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { swatch, thumbnail } from "@/lib/planner/draw";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { preview, swatch, thumbnail } from "@/lib/planner/draw";
+import { PRESETS, presetLayout } from "@/lib/planner/presets";
 import {
   CATS,
   GROUPS,
@@ -15,9 +16,9 @@ import {
   type PlotElement,
   type Store,
 } from "@/lib/planner/model";
-import { BrandMark, IconBack, IconCopy, IconLink, IconPlus, IconRotate, IconTrash, Stepper, Svg } from "./bits";
+import { BrandMark, IconBack, IconCopy, IconLink, IconPlus, IconPresets, IconRotate, IconTrash, Stepper, Svg } from "./bits";
 
-export type View = "main" | "edit" | "add";
+export type View = "main" | "edit" | "add" | "presets";
 export type Tab = "elements" | "plot" | "layouts";
 export type Draft = { type: ElementType; name: string; w: number; h: number };
 
@@ -45,11 +46,19 @@ export function SidePanel(props: {
   onRotateEl: () => void;
   onDraft: (d: Draft) => void;
   onAdd: () => void;
+  onLoadPreset: (key: string) => void;
 }) {
   const { store, layout: L, selectedEl: e, view, tab, collapsed, draft } = props;
   const [saving, setSaving] = useState<string | null>(null);
   const swipe = useRef<number | null>(null);
+  const strip = useRef<HTMLDivElement>(null);
+  // Bring the open layout's card into view, e.g. after loading a preset.
+  useEffect(() => {
+    strip.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ inline: "nearest", block: "nearest", behavior: "smooth" });
+  }, [store.currentId]);
   const bal = balance(L);
+  // Drawn once: the presets never change.
+  const previews = useMemo(() => PRESETS.map((p) => preview(presetLayout(p), 132, 112)), []);
   const bar = CATS.map((c) => (
     <i key={c.k} style={{ width: `${((bal.sums[c.k] / bal.scale) * 100).toFixed(2)}%`, background: c.color }} />
   ));
@@ -146,8 +155,12 @@ export function SidePanel(props: {
               <span className="eyebrow">
                 Układy<b>{store.layouts.length}</b>
               </span>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => props.onView("presets")}>
+                <IconPresets />
+                Gotowe projekty
+              </button>
             </div>
-            <div className="strip">
+            <div className="strip" ref={strip}>
               {store.layouts.map((l) => (
                 <button key={l.id} type="button" className="lcard" aria-pressed={l.id === store.currentId} onClick={() => props.onSwitchLayout(l.id)}>
                   <Svg className="thumb" markup={thumbnail(l)} />
@@ -242,6 +255,10 @@ export function SidePanel(props: {
                 Na działce nic jeszcze nie ma.
                 <br />
                 Dodaj pierwszy element: dom, taras albo warzywnik.
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => props.onView("presets")}>
+                  <IconPresets />
+                  Albo zacznij od gotowego projektu
+                </button>
               </p>
             ) : (
               <ul className="list">
@@ -340,6 +357,31 @@ export function SidePanel(props: {
               </div>
             </>
           )}
+        </section>
+
+        {/* ---------- ready-made example plans ---------- */}
+        <section className="view view-presets" data-on={view === "presets"} data-side="right" aria-label="Gotowe projekty" inert={view !== "presets"}>
+          <div className="vhead">
+            <button type="button" className="icon-btn" aria-label="Wróć" onClick={() => props.onView("main")}>
+              <IconBack />
+            </button>
+            <div className="vtitle">Gotowe projekty</div>
+          </div>
+          <p className="presets-intro">Zobacz, jak może wyglądać gotowy plan. Projekt otworzy się jako nowy układ, który możesz dowolnie zmieniać. Twoje układy zostaną bez zmian.</p>
+          <ul className="presets">
+            {PRESETS.map((p, i) => (
+              <li key={p.key}>
+                <button type="button" className="preset" onClick={() => props.onLoadPreset(p.key)}>
+                  <Svg className="pview" markup={previews[i]} />
+                  <span className="pname">{p.name}</span>
+                  <span className="pmeta">
+                    {fmt(p.w)} × {fmt(p.h)} m · {fmtArea(p.w * p.h)} m²
+                  </span>
+                  <span className="pblurb">{p.blurb}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
         </section>
 
         {/* ---------- add an element ---------- */}

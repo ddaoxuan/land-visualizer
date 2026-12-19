@@ -21,6 +21,7 @@ import { BrandMark, IconPlus, IconRedo, IconShare, IconUndo, Toast, type ToastMs
 import { PlotView } from "./plot-view";
 import { Rail } from "./rail";
 import { SidePanel, type Draft, type Tab, type View } from "./side-panel";
+import { PRESETS, presetLayout } from "@/lib/planner/presets";
 
 export function Planner() {
   const { store, current: L, ready, imported, commit, undo, redo, canUndo, canRedo } = usePlanner();
@@ -126,6 +127,21 @@ export function Planner() {
     const copy: Layout = { ...structuredClone(L), id: "l-" + uid(), name: name || suggestName() };
     commit((s) => ({ layouts: [...s.layouts, copy], currentId: copy.id }), { label: `zapisanie układu „${copy.name}”` });
     say(`Zapisano „${copy.name}”`);
+  };
+
+  const loadPreset = (key: string) => {
+    const p = PRESETS.find((x) => x.key === key);
+    if (!p) return;
+    // Keep names unique, so a preset loaded twice can be told apart.
+    let name = p.name;
+    for (let i = 2; store.layouts.some((l) => l.name === name); i++) name = `${p.name} ${i}`;
+    const layout = presetLayout(p, name);
+    commit((s) => ({ layouts: [...s.layouts, layout], currentId: layout.id }), { label: `wczytanie projektu „${name}”` });
+    setSel(null);
+    setView("main");
+    // On the phone, fold the sheet away so the new plan is in full view.
+    if (phone) setCollapsed(true);
+    say(`Wczytano projekt „${name}”`, "Cofnij", doUndo);
   };
 
   const deleteLayout = () => {
@@ -248,6 +264,7 @@ export function Planner() {
         onDuplicateEl={duplicateEl}
         onDraft={setDraft}
         onAdd={addEl}
+        onLoadPreset={loadPreset}
       />
 
       <main className="stage">

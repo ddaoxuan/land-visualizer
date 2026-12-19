@@ -42,6 +42,12 @@ export const IconUndo = icon(<path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H
 export const IconRedo = icon(<path d="M15 14l5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13" />);
 export const IconRotate = icon(<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" />);
 export const IconCheck = icon(<path d="M5 12l5 5L20 7" />, 3);
+export const IconPresets = icon(
+  <>
+    <rect x="3.5" y="3.5" width="17" height="17" rx="2.5" />
+    <path d="M3.5 10h17M10 10v10.5" />
+  </>,
+);
 
 /**
  * The particle mark shared with daoxuan.dev and places-visited: the plot as a

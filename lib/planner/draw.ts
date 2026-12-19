@@ -27,6 +27,7 @@ export const SHARED_DEFS = `
 <radialGradient id="lv-tree" cx=".38" cy=".34" r=".7"><stop offset="0" stop-color="#a6c47c"/><stop offset=".55" stop-color="#6a9150"/><stop offset="1" stop-color="#46703a"/></radialGradient>
 <linearGradient id="lv-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1f8f5"/><stop offset=".5" stop-color="#d4e7e0"/><stop offset="1" stop-color="#b9d5cd"/></linearGradient>
 <linearGradient id="lv-water" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a5d6df"/><stop offset="1" stop-color="#5a9fb4"/></linearGradient>
+<filter id="lv-shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx=".6" dy="1" stdDeviation=".5" flood-color="#182c18" flood-opacity=".32"/></filter>
 <pattern id="lv-gravel" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#d2cbbb"/><circle cx="2" cy="2" r="1.1" fill="#b2aa98"/><circle cx="6.5" cy="4" r=".9" fill="#bdb5a2"/><circle cx="3.5" cy="7" r="1" fill="#a8a08d"/><circle cx="8" cy="8" r=".6" fill="#e6e0d2"/></pattern>`;
 
 export function drawElement(type: ElementType, W: number, H: number, s: number, seedKey = ""): string {
@@ -386,4 +387,18 @@ export function thumbnail(L: Layout, maxW = 86, maxH = 64) {
     g += `<rect x="${f(e.x * s)}" y="${f(e.y * s)}" width="${f(e.w * s)}" height="${f(e.h * s)}" fill="${TYPES[e.type].color}" rx=".6"/>`;
   });
   return `<svg width="${f(W)}" height="${f(H)}" aria-hidden="true">${g}</svg>`;
+}
+
+/** A drawn picture of a whole layout: lawn and every element, for the preset cards. */
+export function preview(L: Layout, maxW: number, maxH: number) {
+  const s = Math.min(maxW / L.w, maxH / L.h), W = L.w * s, H = L.h * s;
+  let g = drawGround(L, s);
+  // Low things first, so buildings and trees sit on top of paths and fences.
+  [...L.elements]
+    .sort((a, b) => TYPES[a.type].lift - TYPES[b.type].lift)
+    .forEach((e) => {
+      const art = drawElement(e.type, e.w * s, e.h * s, s, e.name + e.x + e.y).replace("<svg ", `<svg x="${f(e.x * s)}" y="${f(e.y * s)}" overflow="visible" `);
+      g += `<g filter="url(#lv-shadow)">${art}</g>`;
+    });
+  return `<svg width="${f(W)}" height="${f(H)}" viewBox="0 0 ${f(W)} ${f(H)}" aria-hidden="true">${g}</svg>`;
 }

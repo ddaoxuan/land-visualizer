@@ -604,6 +604,86 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* ready-made example plans */
+.presets-intro {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--cream-2);
+  margin: 0 0 14px;
+}
+.presets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.preset {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  text-align: left;
+  border-radius: 14px;
+  padding: 8px 8px 12px;
+  background: var(--color-pine-2);
+  box-shadow: inset 0 0 0 1px var(--pine-line);
+  animation: fade-up 0.4s var(--ease) both;
+  transition:
+    box-shadow 0.25s,
+    transform 0.25s var(--ease),
+    background 0.25s;
+}
+.presets li:nth-child(2) .preset { animation-delay: 50ms; }
+.presets li:nth-child(3) .preset { animation-delay: 100ms; }
+.presets li:nth-child(4) .preset { animation-delay: 150ms; }
+.preset:hover {
+  transform: translateY(-2px);
+  background: #2d4e40;
+  box-shadow: inset 0 0 0 1.5px var(--color-accent);
+}
+.preset:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.preset .pview {
+  height: 126px;
+  border-radius: 9px;
+  background: #3a5a47;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.preset .pview svg {
+  display: block;
+  overflow: visible;
+}
+.preset .pname {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  padding: 0 2px;
+}
+.preset .pmeta {
+  font-size: 11px;
+  color: var(--cream-3);
+  margin-top: 4px;
+  padding: 0 2px;
+}
+.preset .pblurb {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--cream-2);
+  margin-top: 6px;
+  padding: 0 2px;
+}
+.empty .btn {
+  display: flex;
+  width: fit-content;
+  margin: 12px auto 0;
+}
+
 .form {
   display: flex;
   flex-direction: column;
